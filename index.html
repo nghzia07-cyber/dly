@@ -1,0 +1,657 @@
+import React, { useState, useEffect } from 'react';
+import { CheckCircle, XCircle, AlertCircle, BookOpen, Calculator, LayoutList, RotateCcw } from 'lucide-react';
+
+// --- DATA SOURCE ---
+// Dữ liệu được trích xuất và giải từ file PDF Đề Cương Ôn Tập
+const QUIZ_DATA = {
+  part1: [
+    {
+      id: 1,
+      question: "Câu 1. Phía tây nước ta tiếp giáp với những quốc gia nào sau đây?",
+      options: ["A. Lào và Thái Lan.", "B. Campuchia và Trung Quốc.", "C. Lào và Campuchia.", "D. Lào và Trung Quốc."],
+      answer: "C"
+    },
+    {
+      id: 2,
+      question: "Câu 2. Phát biểu nào sau đây đúng về vị trí địa lí của nước ta?",
+      options: ["A. Thuộc bán đảo Đông Dương.", "B. Trong vùng ôn đới.", "C. Phía đông của Biển Đông.", "D. Trong vùng ít thiên tai."],
+      answer: "A"
+    },
+    {
+      id: 3,
+      question: "Câu 3. Tính chất nhiệt đới của khí hậu nước ta được quy định bởi",
+      options: ["A. vị trí trong vùng nội chí tuyến.", "B. địa hình nước ta thấp dần ra biển.", "C. hoạt động của gió phơn Tây Nam.", "D. địa hình nước ta nhiều đồi núi."],
+      answer: "A"
+    },
+    {
+      id: 4,
+      question: "Câu 4. Tính chất nhiệt đới ẩm gió mùa của sông ngòi nước ta biểu hiện ở đặc điểm nào sau đây?",
+      options: [
+        "A. Sông ngòi dày đặc, nhiều nước, ít phù sa, chế độ nước thất thường.",
+        "B. Sông ngòi dày đặc, nhiều nước, giàu phù sa, chế độ nước theo mùa.",
+        "C. Sông ngòi dày đặc, có nhiều nước, giàu phù sa, chế độ nước ổn định.",
+        "D. Sông ngòi dày đặc, chủ yếu hướng tây bắc - đông nam và vòng cung."
+      ],
+      answer: "B"
+    },
+    {
+      id: 5,
+      question: "Câu 5. Thiên nhiên nhiệt đới ẩm gió mùa ở nước ta ảnh hưởng trực tiếp và rõ rệt nhất đến hoạt động sản xuất nào sau đây?",
+      options: ["A. Công nghiệp.", "B. Nông nghiệp.", "C. Du lịch.", "D. Giao thông vận tải."],
+      answer: "B"
+    },
+    {
+      id: 6,
+      question: "Câu 6. Biểu hiện của địa hình nhiệt đới ẩm gió mùa ở nước ta là",
+      options: [
+        "A. quá trình xâm thực diễn ra mạnh ở vùng đồi núi và bồi tụ ở đồng bằng.",
+        "B. dồi núi chiếm phần lớn diện tích lãnh thổ, chủ yếu là núi thấp.",
+        "C. không có các dạng địa hình độc đáo như: hang động, thung khô ...",
+        "D. đều có hướng nghiêng tây bắc – đông nam."
+      ],
+      answer: "A"
+    },
+    {
+      id: 7,
+      question: "Câu 7. Đặc điểm của đất feralit là",
+      options: ["A. có màu đỏ vàng, chua, nghèo mùn.", "B. có màu đen, xốp, thoát nước.", "C. có màu nâu đỏ, rất giàu dinh dưỡng.", "D. có màu nâu, khó thoát nước."],
+      answer: "A"
+    },
+    {
+      id: 8,
+      question: "Câu 8. Đặc điểm nào sau đây đúng với địa hình của miền Bắc và Đông Bắc Bắc Bộ?",
+      options: [
+        "A. Đồi núi thấp và đồng bằng là chủ yếu, núi có hướng vòng cung.",
+        "B. Núi cao là chủ yếu, núi có hướng tây bắc đông nam.",
+        "C. Đồi và núi thấp là chủ yếu, núi có hướng tây – đông.",
+        "D. Đồng bằng là chủ yếu, chỉ có một số núi sót."
+      ],
+      answer: "A"
+    },
+    {
+      id: 9,
+      question: "Câu 9. Tài nguyên sinh vật nước ta đang bị suy giảm biểu hiện ở",
+      options: [
+        "A. số lượng cá thể các loài động vật, thực vật tăng.",
+        "B. số lượng cá thể và loài động vật hoang dã tăng.",
+        "C. hệ sinh thái rừng nguyên sinh chiếm diện tích lớn nhất.",
+        "D. một số loài động vật, thực vật có nguy cơ tuyệt chủng."
+      ],
+      answer: "D"
+    },
+    {
+      id: 10,
+      question: "Câu 10. Nguyên nhân suy giảm tài nguyên đất do tác động của",
+      options: ["A. sản xuất, sinh hoạt.", "B. chiến tranh, thiên tai.", "C. động đất, phân bón.", "D. hóa chất, cháy rừng."],
+      answer: "A" // Chọn A vì bao quát nhất (canh tác, chất thải), tuy nhiên D cũng đúng nhưng hẹp hơn.
+    },
+    {
+      id: 11,
+      question: "Câu 11. Biện pháp nào sau đây được sử dụng trong bảo vệ đất ở đồng bằng nước ta?",
+      options: ["A. Làm ruộng bậc thang.", "B. Chống nhiễm mặn.", "C. Trồng cây theo băng.", "D. Đào hố kiểu vảy cá."],
+      answer: "B"
+    },
+    {
+      id: 12,
+      question: "Câu 12. Vùng nào sau đây có mật độ dân số cao nhất nước ta?",
+      options: ["A. Đồng bằng sông Hồng.", "B. Đồng bằng sông Cửu Long.", "C. Duyên hải Nam Trung Bộ.", "D. Đông Nam Bộ."],
+      answer: "A"
+    },
+    {
+      id: 13,
+      question: "Câu 13. Người lao động nước ta có nhiều kinh nghiệm sản xuất nhất trong lĩnh vực",
+      options: ["A. công nghiệp.", "B. thương mại.", "C. du lịch.", "D. nông nghiệp."],
+      answer: "D"
+    },
+    {
+      id: 14,
+      question: "Câu 14. Thế mạnh của nguồn lao động nước ta hiện nay là",
+      options: ["A. nguồn lao động dồi dào.", "B. tác phong công nghiệp.", "C. trình độ chuyên môn cao.", "D. phân bố khá đồng đều."],
+      answer: "A"
+    },
+    {
+      id: 15,
+      question: "Câu 15. Phát biểu nào sau đây đúng với sự chuyển dịch cơ cấu ngành kinh tế nước ta?",
+      options: ["A. Chuyển dịch theo hướng công nghiệp hóa.", "B. Tốc độ chuyển dịch diễn ra nhanh chóng.", "C. Tỉ trọng dịch vụ giảm dần.", "D. Tỉ trọng công nghiệp thấp."],
+      answer: "A"
+    },
+    {
+      id: 16,
+      question: "Câu 16. Biểu hiện của việc chuyển dịch cơ cấu ngành kinh tế nước ta",
+      options: ["A. các vùng sản xuất chuyên canh được mở rộng.", "B. phát triển nhiều khu công nghiệp tập trung.", "C. các vùng kinh tế trọng điểm được hình thành.", "D. tăng tỉ trọng của công nghiệp và xây dựng."],
+      answer: "D"
+    },
+    {
+      id: 17,
+      question: "Câu 17. Khu vực II có sự chuyển dịch theo hướng nào sau đây?",
+      options: ["A. Tăng tỉ trọng của ngành thủy sản...", "B. Tăng CN khai thác, giảm CN chế biến.", "C. Tăng tỉ trọng công nghiệp chế biến, giảm tỉ trọng công nghiệp khai thác.", "D. Tăng nông nghiệp, giảm thủy sản."],
+      answer: "C"
+    },
+    {
+      id: 18,
+      question: "Câu 18. Nhân tố chủ yếu tác động đến chuyển dịch cơ cấu ngành kinh tế nước ta hiện nay là",
+      options: ["A. thị trường tiêu thụ rộng...", "B. tài nguyên thiên nhiên...", "C. quá trình công nghiệp hóa, hiện đại hóa.", "D. nguồn lao động..."],
+      answer: "C"
+    },
+    {
+       id: 19,
+       question: "Câu 19. Cơ cấu kinh tế theo ngành ở nước ta hiện nay đang chuyển dịch theo hướng",
+       options: ["A. công nghiệp hóa, hiện đại hóa.", "B. tăng tỉ trọng ngành nông nghiệp.", "C. hình thành các vùng chuyên canh.", "D. tăng tỉ trọng khu vực Nhà nước."],
+       answer: "A"
+    },
+    {
+       id: 20,
+       question: "Câu 20. Chuyển dịch cơ cấu kinh tế theo lãnh thổ nước ta hiện nay",
+       options: ["A. làm tăng nhanh tỉ trọng ngành chăn nuôi.", "B. mở rộng quy mô các khu công nghiệp.", "C. giảm tỉ trọng khu vực kinh tế Nhà nước.", "D. có nhiều loại hình dịch vụ mới ra đời."],
+       answer: "B"
+    },
+    {
+      id: 21,
+      question: "Câu 21. Thế mạnh về điều kiện kinh tế - xã hội trong phát triển nông nghiệp ở nước ta hiện nay là",
+      options: ["A. nguồn lao động dồi dào, nhiều kinh nghiệm.", "B. sản phẩm đáp ứng tiêu chuẩn quốc tế.", "C. cơ sở vật chất hiện đại tất cả vùng.", "D. thị trường xuất khẩu ổn định."],
+      answer: "A"
+    },
+    {
+      id: 22,
+      question: "Câu 22. Cơ cấu nông nghiệp của nước ta hiện nay đang chuyển dịch theo xu hướng nào sau đây?",
+      options: ["A. Giảm tỉ trọng ngành chăn nuôi...", "B. Chú trọng cây trồng truyền thống.", "C. Giảm tỉ trọng cây công nghiệp...", "D. Chú trọng phát triển các cây trồng mới có triển vọng như: cây dược liệu, nấm,..."],
+      answer: "D"
+    },
+    {
+      id: 23,
+      question: "Câu 23. Nhận định nào sau đây không đúng khi nói đến thế mạnh để phát triển ngành lâm nghiệp ở nước ta?",
+      options: ["A. Lao động có kinh nghiệm.", "B. Nhà nước có chính sách.", "C. Khí hậu thuận lợi tái sinh.", "D. Còn nhiều diện tích rừng giàu, nhiều loại gỗ quý."],
+      answer: "D" // Rừng giàu hiện nay còn rất ít
+    },
+    {
+      id: 24,
+      question: "Câu 24. Hai vùng chuyên canh cây công nghiệp lớn nhất ở nước ta là",
+      options: ["A. Đông Nam Bộ và TDMN Bắc Bộ.", "B. TDMN Bắc Bộ và Tây Nguyên.", "C. Đông Nam Bộ và Tây Nguyên.", "D. Tây Nguyên và DH Nam Trung Bộ."],
+      answer: "C"
+    },
+    {
+      id: 25,
+      question: "Câu 25. Nguồn cung cấp thịt chủ yếu trên thị trường nước ta hiện nay là từ chăn nuôi",
+      options: ["A. lợn.", "B. gia cầm.", "C. trâu.", "D. bò."],
+      answer: "A"
+    },
+    {
+      id: 26,
+      question: "Câu 26. Hai vùng phát triển bậc nhất cả nước về chăn nuôi lợn và gia cầm là",
+      options: ["A. ĐB Sông Hồng và Đông Nam Bộ.", "B. Đông Nam Bộ và ĐB Sông Cửu Long.", "C. ĐB Sông Hồng và ĐB Sông Cửu Long.", "D. ĐB Sông Cửu Long và TDMN Bắc Bộ."],
+      answer: "C"
+    },
+    {
+      id: 28,
+      question: "Câu 28. Xu hướng phát triển ngành nông nghiệp của nước ta hiện nay là",
+      options: ["A. tăng tỉ trọng ngành trồng trọt.", "B. tăng tỉ trọng cây hàng năm.", "C. phát triển nông nghiệp xanh gắn với du lịch nông nghiệp.", "D. giảm sản phẩm không qua giết thịt."],
+      answer: "C"
+    },
+    {
+      id: 29,
+      question: "Câu 29. Vùng nào sau đây có nghề nuôi tôm phát triển nhất nước ta?",
+      options: ["A. Duyên hải Nam Trung Bộ.", "B. Đồng bằng sông Hồng.", "C. Đồng bằng sông Cửu Long.", "D. Bắc Trung Bộ."],
+      answer: "C"
+    },
+    {
+      id: 30,
+      question: "Câu 30. Vùng nào sau đây có năng suất lúa cao nhất nước ta hiện nay?",
+      options: ["A. Duyên hải Nam Trung Bộ.", "B. Đồng bằng sông Hồng.", "C. Đồng bằng sông Cửu Long.", "D. Bắc Trung Bộ."],
+      answer: "B"
+    },
+    {
+      id: 31,
+      question: "Câu 31. Các vùng kinh tế nào sau đây có giá trị sản xuất công nghiệp cao nhất nước ta năm (2021)?",
+      options: ["A. Đồng bằng sông Hồng, Đông Nam Bộ.", "B. Đồng bằng sông Hồng, Tây Nguyên.", "C. Tây Nguyên và Đông Nam Bộ.", "D. Tây Nguyên và Đồng bằng sông Cửu Long."],
+      answer: "A"
+    },
+    {
+      id: 32,
+      question: "Câu 32. Cơ cấu giá trị sản xuất công nghiệp phân theo thành phần kinh tế nước ta có sự chuyển dịch theo hướng nào sau đây?",
+      options: ["A. Nhà nước giảm, ngoài Nhà nước tăng.", "B. Nhà nước tăng, ngoài Nhà nước giảm.", "C. Ngoài Nhà nước tăng, có vốn đầu tư nước ngoài giảm.", "D. Ngoài Nhà nước giảm, có vốn đầu tư nước ngoài tăng."],
+      answer: "D" // Khu vực có vốn ĐTNN tăng mạnh nhất
+    },
+    {
+      id: 33,
+      question: "Câu 33. Cơ cấu công nghiệp theo lãnh thổ có sự chuyển dịch nhằm mục đích chủ yếu nào sau đây?",
+      options: ["A. Khai thác hợp lí khoáng sản...", "B. Khai thác hiệu quả thế mạnh của từng vùng.", "C. Sử dụng hiệu quả tài nguyên nước...", "D. Phân bố lại nguồn lao động..."],
+      answer: "B"
+    },
+    {
+       id: 34,
+       question: "Câu 34. Đặc điểm nào sau đây đúng với vùng nông nghiệp Tây Nguyên?",
+       options: ["A. Nguồn lao động dồi dào...", "B. Địa hình chủ yếu đồi núi, mùa đông lạnh.", "C. Có các cơ sở CN chế biến hiện đại.", "D. Trồng và phát triển cây công nghiệp lâu năm ưa nhiệt."],
+       answer: "D" // Tây Nguyên nổi tiếng cà phê, cao su (cận nhiệt/nhiệt đới)
+    },
+    {
+      id: 35,
+      question: "Câu 35. Đặc điểm nào sau đây đúng với vùng nông nghiệp Đồng bằng sông Hồng?",
+      options: ["A. Đường bờ biển dài...", "B. Người dân có nhiều kinh nghiệm thâm canh lúa nước.", "C. Hạn hán nghiêm trọng...", "D. Trồng rau, cây ăn quả nhiệt đới (chủ đạo là vụ đông ưa lạnh)."],
+      answer: "B"
+    },
+    {
+      id: 38,
+      question: "Câu 38. Bộ phận thuộc vùng biển nước ta tiếp giáp với đất liền là",
+      options: ["A. lãnh hải.", "B. đặc quyền về kinh tế.", "C. nội thủy.", "D. tiếp giáp lãnh hải."],
+      answer: "C"
+    },
+    {
+      id: 41,
+      question: "Câu 41. Biểu hiện nào sau đây không đúng với sự suy giảm tài nguyên đất ở nước ta?",
+      options: ["A. Độ phì của đất ngày càng tăng.", "B. Xói mòn đất xảy ra ở miền núi.", "C. Phèn hóa, mặn hoá ở đồng bằng.", "D. Ô nhiễm đất xảy ra ở nhiều nơi."],
+      answer: "A"
+    },
+    {
+      id: 42,
+      question: "Câu 42. Đặc điểm nào sau đây không đúng với dân số nước ta?",
+      options: ["A. Phân bố đồng đều.", "B. Quy mô dân số lớn.", "C. Có cơ cấu dân số vàng.", "D. Mật độ dân số tăng."],
+      answer: "A"
+    },
+    {
+        id: 46,
+        question: "Câu 46: Ngư trường trọng điểm nào sau đây nằm ở vùng biển phía Tây Nam của nước ta?",
+        options: ["A. Hải Phòng - Quảng Ninh.", "B. Cực Nam Trung Bộ.", "C. Hoàng Sa - Trường Sa.", "D. Cà Mau - Kiên Giang."],
+        answer: "D"
+    },
+    {
+        id: 48,
+        question: "Câu 48: Xu hướng nổi bật nhất của ngành chăn nuôi nước ta hiện nay là",
+        options: ["A. ứng dụng tiến bộ khoa học.", "B. đang tiến mạnh lên sản xuất hàng hóa.", "C. tăng tỉ trọng sản phẩm không giết thịt.", "D. phát triển mạnh dịch vụ."],
+        answer: "B"
+    },
+    {
+        id: 49,
+        question: "Câu 49: Sản xuất lúa gạo ở nước ta hiện nay",
+        options: ["A. phân bố rất đồng đều.", "B. hoàn toàn theo hình thức trang trại.", "C. đã có được sản phẩm để xuất khẩu.", "D. chỉ dùng cho công nghiệp chế biến."],
+        answer: "C"
+    },
+    {
+        id: 51,
+        question: "Câu 51: Hiện nay ở nước ta, các nguồn nước khoáng là điều kiện thuận lợi để phát triển ngành công nghiệp",
+        options: ["A. Sản xuất điện", "B. giày dép.", "C. Sản xuất đồ uống.", "D. dệt, may."],
+        answer: "C"
+    },
+    {
+        id: 52,
+        question: "Câu 52: Ngành công nghiệp nào sau đây không thuộc nhóm công nghiệp năng lượng?",
+        options: ["A. Khai thác dầu khí.", "B. Chế biến thực phẩm.", "C. Sản xuất điện.", "D. Khai thác than."],
+        answer: "B"
+    },
+    {
+        id: 53,
+        question: "Câu 53: Ngành công nghiệp sản xuất giày, dép nước ta có thế mạnh nổi bật là",
+        options: ["A. thị trường tiêu thụ rộng lớn.", "B. sử dụng công nghệ hiện đại.", "C. trình độ lao động nâng cao.", "D. chất lượng cuộc sống tăng."],
+        answer: "A" // Hoặc lao động giá rẻ, nhưng A cũng đúng. Trong các đáp án này A hợp lý nhất cho đầu ra, hoặc lao động cho đầu vào.
+    },
+    {
+        id: 54,
+        question: "Câu 54. Khu công nghiệp ở nước ta có đặc điểm nào sau đây?",
+        options: ["A. Có ranh giới địa lí xác định, chuyên sản xuất CN.", "B. Là nơi tập trung nghiên cứu công nghệ cao.", "C. Chuyên sản xuất hàng thủ công.", "D. Thường gắn liền đô thị lớn."],
+        answer: "A"
+    }
+  ],
+  part2: [
+    {
+      id: 1,
+      title: "Câu 1. Cho bảng số liệu: Sản lượng thủy sản (Triệu tấn)",
+      tableData: [
+        { nam: "2010", khaithac: "2.5", nuoitrong: "2.7", tong: "5.2" },
+        { nam: "2015", khaithac: "3.2", nuoitrong: "3.5", tong: "6.7" },
+        { nam: "2021", khaithac: "3.9", nuoitrong: "4.9", tong: "8.8" }
+      ],
+      questions: [
+        { id: "a", text: "a) Tổng sản lượng thuỷ sản của nước ta năm 2021 tăng hơn hai lần so với năm 2010.", answer: false }, // 8.8 / 5.2 < 2
+        { id: "b", text: "b) Sản lượng thuỷ sản nuôi trồng chiếm tỉ trọng cao hơn sản lượng thuỷ sản khai thác.", answer: true }, // Luôn cao hơn (2.7>2.5, 4.9>3.9)
+        { id: "c", text: "c) Sản lượng thuỷ sản khai thác tăng chậm hơn nuôi trồng là do vùng biển nhiều thiên tai.", answer: false }, // Sai nguyên nhân chính
+        { id: "d", text: "d) Tổng thuỷ sản tăng nhanh chủ yếu do nước ta đẩy mạnh đánh bắt xa bờ.", answer: false } // Sai, do nuôi trồng tăng nhanh
+      ]
+    },
+    {
+      id: 2,
+      title: "Câu 2. Cho bảng số liệu: Dầu thô và Điện",
+      tableData: [
+        { nam: "2010", dau: "15.0", dien: "91.7" },
+        { nam: "2015", dau: "18.7", dien: "157.9" },
+        { nam: "2020", dau: "11.4", dien: "231.5" },
+        { nam: "2021", dau: "10.9", dien: "244.9" }
+      ],
+      questions: [
+        { id: "a", text: "a) Sản lượng dầu thô giảm liên tục.", answer: false }, // 2010->2015 tăng
+        { id: "b", text: "b) Sản lượng dầu thô và điện đều cao nhất vào năm 2021.", answer: false }, // Dầu thô thấp nhất 2021
+        { id: "c", text: "c) Năm 2015 sản lượng điện gấp 1,5 lần năm 2010.", answer: true }, // 157.9 / 91.7 approx 1.7 (>1.5) -> True
+        { id: "d", text: "d) Biểu đồ kết hợp là dạng biểu đồ thích hợp nhất.", answer: true }
+      ]
+    },
+    {
+      id: 3,
+      title: "Câu 3. Cơ cấu giá trị SXCN phân theo vùng (%)",
+      tableData: [
+        { nam: "2010", dnb: "49.0", dbsh: "28.5" },
+        { nam: "2021", dnb: "31.7", dbsh: "37.9" }
+      ],
+      description: "Đông Nam Bộ giảm tỉ trọng, ĐBSH tăng tỉ trọng.",
+      questions: [
+        { id: "a", text: "a) Tỉ trọng giá trị sản xuất công nghiệp của Đông Nam Bộ luôn cao nhất.", answer: false }, // Năm 2021 ĐBSH (37.9) > ĐNB (31.7)
+        { id: "b", text: "b) Các vùng đều có xu hướng tăng.", answer: false }, // ĐNB giảm
+        { id: "c", text: "c) Các vùng có lợi thế vị trí, tài nguyên... có tỉ trọng cao hơn.", answer: true },
+        { id: "d", text: "d) Chuyển dịch do tác động của xu hướng chuyển dịch cơ cấu ngành và chiến lược phát triển.", answer: true }
+      ]
+    }
+  ],
+  part3: [
+    {
+      id: 1,
+      question: "Câu 1. GDP của nước ta năm 2020 tăng gấp bao nhiêu lần so với năm 2010? (Biết 2010: ~2.15 triệu tỉ, 2020: ~8.0 triệu tỉ theo bảng hoặc tính theo tổng). Dựa vào bảng: Tổng 2010 = 421+904+1113+300 = 2738 nghìn tỷ. Tổng 2020 = 565+2955+3365+705 = 7590 nghìn tỷ.",
+      hint: "Lấy Tổng 2020 chia Tổng 2010. 7590 / 2738",
+      answer: "2.8", // ~2.77
+      tolerance: 0.2
+    },
+    {
+      id: 5,
+      question: "Câu 5. Năng suất lúa năm 2021 tăng thêm bao nhiêu tạ/ha so với 2010? (2010: 40tr tấn / 7.5tr ha = 53.3 tạ/ha. 2021: 43.9tr tấn / 7.2tr ha = 60.97 tạ/ha).",
+      hint: "Tính năng suất từng năm (Sản lượng/Diện tích) rồi trừ nhau. Đơn vị tạ/ha.",
+      answer: "8",
+      tolerance: 0.5
+    },
+    {
+      id: 6,
+      question: "Câu 6. Chênh lệch tổng diện tích rừng năm 2021 so với 1943 (triệu ha)? (1943: 14.3, 2021: 14.7)",
+      hint: "Lấy 14.7 - 14.3 (Làm tròn đến đơn vị)",
+      answer: "0", // 0.4 làm tròn đơn vị là 0
+      tolerance: 0.4
+    },
+    {
+      id: 10,
+      question: "Câu 10. Tỉ trọng sản lượng nuôi trồng của Trung Quốc năm 2020 (%)? (Tổng 65, Đánh bắt 12.7 => Nuôi trồng 52.3)",
+      hint: "(52.3 / 65) * 100",
+      answer: "80.5",
+      tolerance: 0.1
+    }
+  ]
+};
+
+const QuizHeader = ({ activeTab, setActiveTab }) => (
+  <div className="bg-blue-600 text-white p-4 shadow-lg sticky top-0 z-50">
+    <div className="max-w-4xl mx-auto">
+      <h1 className="text-xl md:text-2xl font-bold mb-2 text-center uppercase">Ôn Tập Địa Lý 12 - Cuối Kì I</h1>
+      <div className="flex flex-wrap justify-center gap-2 mt-4">
+        {[
+          { id: 'part1', label: 'I. Trắc nghiệm', icon: LayoutList },
+          { id: 'part2', label: 'II. Đúng/Sai', icon: CheckCircle },
+          { id: 'part3', label: 'III. Trả lời ngắn', icon: Calculator },
+        ].map((tab) => (
+          <button
+            key={tab.id}
+            onClick={() => setActiveTab(tab.id)}
+            className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+              activeTab === tab.id
+                ? 'bg-white text-blue-700 shadow-md'
+                : 'bg-blue-500/50 text-blue-100 hover:bg-blue-500'
+            }`}
+          >
+            <tab.icon size={16} />
+            {tab.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  </div>
+);
+
+const MultipleChoiceQuestion = ({ data, index }) => {
+  const [selected, setSelected] = useState(null);
+  const [isCorrect, setIsCorrect] = useState(null);
+
+  const handleSelect = (option) => {
+    if (selected) return; // Prevent changing answer
+    const choiceLetter = option.charAt(0);
+    const correct = choiceLetter === data.answer;
+    setSelected(choiceLetter);
+    setIsCorrect(correct);
+  };
+
+  return (
+    <div className="bg-white p-6 rounded-lg shadow-md border border-gray-100 mb-4 animate-fadeIn">
+      <h3 className="font-semibold text-gray-800 mb-4 text-lg">{data.question}</h3>
+      <div className="space-y-2">
+        {data.options.map((option, idx) => {
+           const choiceLetter = option.charAt(0);
+           let bgClass = "bg-gray-50 hover:bg-gray-100 border-gray-200";
+           if (selected) {
+             if (choiceLetter === data.answer) bgClass = "bg-green-100 border-green-500 text-green-800 font-medium";
+             else if (selected === choiceLetter && !isCorrect) bgClass = "bg-red-100 border-red-500 text-red-800";
+             else bgClass = "bg-gray-50 opacity-60";
+           }
+
+           return (
+            <button
+              key={idx}
+              onClick={() => handleSelect(option)}
+              disabled={selected !== null}
+              className={`w-full text-left p-3 rounded border transition-all duration-200 ${bgClass}`}
+            >
+              {option}
+            </button>
+          );
+        })}
+      </div>
+      {selected && (
+        <div className={`mt-3 text-sm font-medium flex items-center gap-2 ${isCorrect ? 'text-green-600' : 'text-red-600'}`}>
+          {isCorrect ? <CheckCircle size={18}/> : <XCircle size={18}/>}
+          {isCorrect ? "Chính xác!" : `Sai rồi. Đáp án đúng là ${data.answer}.`}
+        </div>
+      )}
+    </div>
+  );
+};
+
+const TrueFalseQuestion = ({ data }) => {
+  const [answers, setAnswers] = useState({});
+
+  const toggleAnswer = (subId, value) => {
+    setAnswers(prev => ({ ...prev, [subId]: value }));
+  };
+
+  const checkResult = (subId) => {
+    const userAnswer = answers[subId];
+    const correctAnswer = data.questions.find(q => q.id === subId).answer;
+    if (userAnswer === undefined) return null;
+    return userAnswer === correctAnswer;
+  };
+
+  return (
+    <div className="bg-white p-6 rounded-lg shadow-md border border-gray-100 mb-6">
+      <h3 className="font-bold text-gray-800 mb-2">{data.title}</h3>
+      
+      {data.tableData && (
+        <div className="overflow-x-auto mb-4 border rounded">
+          <table className="min-w-full text-sm text-center">
+            <thead className="bg-gray-100 font-semibold">
+              <tr>
+                {Object.keys(data.tableData[0]).map(key => (
+                  <th key={key} className="p-2 border uppercase text-xs text-gray-600">{key}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {data.tableData.map((row, idx) => (
+                <tr key={idx} className="border-t hover:bg-gray-50">
+                  {Object.values(row).map((val, vIdx) => (
+                    <td key={vIdx} className="p-2 border">{val}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {data.description && <p className="text-sm italic text-gray-600 mb-4">{data.description}</p>}
+
+      <div className="space-y-3">
+        {data.questions.map((subQ) => {
+           const isCorrect = checkResult(subQ.id);
+           return (
+            <div key={subQ.id} className="p-3 bg-gray-50 rounded border border-gray-200">
+              <p className="mb-2 text-gray-800">{subQ.text}</p>
+              <div className="flex items-center gap-4">
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => toggleAnswer(subQ.id, true)}
+                    className={`px-4 py-1 rounded text-sm font-bold border transition-colors ${
+                      answers[subQ.id] === true 
+                        ? (isCorrect === false ? 'bg-red-500 text-white border-red-500' : 'bg-blue-600 text-white border-blue-600')
+                        : 'bg-white text-gray-600 hover:bg-gray-100'
+                    }`}
+                  >
+                    ĐÚNG
+                  </button>
+                  <button
+                    onClick={() => toggleAnswer(subQ.id, false)}
+                    className={`px-4 py-1 rounded text-sm font-bold border transition-colors ${
+                      answers[subQ.id] === false
+                        ? (isCorrect === false ? 'bg-red-500 text-white border-red-500' : 'bg-blue-600 text-white border-blue-600')
+                        : 'bg-white text-gray-600 hover:bg-gray-100'
+                    }`}
+                  >
+                    SAI
+                  </button>
+                </div>
+                {answers[subQ.id] !== undefined && (
+                   <span className={`text-sm font-medium ${isCorrect ? 'text-green-600' : 'text-red-600'}`}>
+                     {isCorrect ? "Chính xác" : "Sai"}
+                   </span>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+const ShortAnswerQuestion = ({ data }) => {
+  const [input, setInput] = useState("");
+  const [feedback, setFeedback] = useState(null); // null, 'correct', 'incorrect'
+
+  const checkAnswer = () => {
+    if (!input) return;
+    const numInput = parseFloat(input.replace(',', '.'));
+    const numAnswer = parseFloat(data.answer);
+    
+    // Check tolerance if numeric
+    if (!isNaN(numInput) && !isNaN(numAnswer)) {
+        const diff = Math.abs(numInput - numAnswer);
+        const tol = data.tolerance || 0.1;
+        if (diff <= tol) {
+            setFeedback('correct');
+        } else {
+            setFeedback('incorrect');
+        }
+    } else {
+        // String compare
+        if (input.trim().toLowerCase() === data.answer.toString().toLowerCase()) {
+            setFeedback('correct');
+        } else {
+            setFeedback('incorrect');
+        }
+    }
+  };
+
+  return (
+    <div className="bg-white p-6 rounded-lg shadow-md border border-gray-100 mb-4">
+      <div className="flex gap-2 items-start mb-4">
+        <BookOpen className="text-blue-500 shrink-0 mt-1" size={20} />
+        <h3 className="font-semibold text-gray-800 text-lg leading-relaxed">{data.question}</h3>
+      </div>
+      
+      {data.hint && (
+          <div className="mb-4 text-sm text-gray-500 bg-blue-50 p-2 rounded flex items-center gap-2">
+              <AlertCircle size={14} /> Gợi ý: {data.hint}
+          </div>
+      )}
+
+      <div className="flex gap-3 items-center flex-wrap">
+        <input 
+          type="text" 
+          value={input}
+          onChange={(e) => { setInput(e.target.value); setFeedback(null); }}
+          placeholder="Nhập câu trả lời..."
+          className="border border-gray-300 rounded px-4 py-2 w-full max-w-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
+        />
+        <button 
+          onClick={checkAnswer}
+          className="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700 font-medium transition-colors"
+        >
+          Kiểm tra
+        </button>
+      </div>
+
+      {feedback && (
+        <div className={`mt-4 p-3 rounded-md flex items-center gap-2 ${feedback === 'correct' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+          {feedback === 'correct' ? <CheckCircle size={20} /> : <XCircle size={20} />}
+          <span>
+            {feedback === 'correct' 
+              ? "Chính xác! Bạn rất giỏi." 
+              : `Chưa đúng. Đáp án tham khảo: ${data.answer}`}
+          </span>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default function QuizApp() {
+  const [activeTab, setActiveTab] = useState('part1');
+
+  return (
+    <div className="min-h-screen bg-gray-50 font-sans text-gray-900 pb-10">
+      <QuizHeader activeTab={activeTab} setActiveTab={setActiveTab} />
+
+      <main className="max-w-4xl mx-auto px-4 mt-8">
+        {/* PART 1: MULTIPLE CHOICE */}
+        {activeTab === 'part1' && (
+          <div className="space-y-6">
+            <div className="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6">
+              <h2 className="text-xl font-bold text-blue-800 mb-1">Phần I: Trắc nghiệm nhiều lựa chọn</h2>
+              <p className="text-blue-600">Chọn 1 đáp án đúng duy nhất cho mỗi câu hỏi.</p>
+            </div>
+            {QUIZ_DATA.part1.map((q, index) => (
+              <MultipleChoiceQuestion key={q.id} data={q} index={index} />
+            ))}
+          </div>
+        )}
+
+        {/* PART 2: TRUE/FALSE */}
+        {activeTab === 'part2' && (
+          <div className="space-y-6">
+            <div className="bg-purple-50 border-l-4 border-purple-500 p-4 mb-6">
+              <h2 className="text-xl font-bold text-purple-800 mb-1">Phần II: Trắc nghiệm Đúng/Sai</h2>
+              <p className="text-purple-600">Đọc đoạn thông tin/bảng số liệu và xác định tính đúng sai của các nhận định.</p>
+            </div>
+            {QUIZ_DATA.part2.map((q) => (
+              <TrueFalseQuestion key={q.id} data={q} />
+            ))}
+          </div>
+        )}
+
+        {/* PART 3: SHORT ANSWER */}
+        {activeTab === 'part3' && (
+          <div className="space-y-6">
+            <div className="bg-orange-50 border-l-4 border-orange-500 p-4 mb-6">
+              <h2 className="text-xl font-bold text-orange-800 mb-1">Phần III: Trả lời ngắn</h2>
+              <p className="text-orange-600">Tính toán số liệu và điền kết quả (thường làm tròn đến hàng đơn vị hoặc số thập phân theo yêu cầu).</p>
+            </div>
+            {QUIZ_DATA.part3.map((q) => (
+              <ShortAnswerQuestion key={q.id} data={q} />
+            ))}
+          </div>
+        )}
+      </main>
+
+      <footer className="mt-12 text-center text-gray-500 text-sm py-6 border-t">
+        © 2025 Ôn Tập Địa Lý 12 - Xây dựng dựa trên đề cương ôn tập.
+      </footer>
+    </div>
+  );
+}
